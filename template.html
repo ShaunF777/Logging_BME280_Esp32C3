@@ -1,0 +1,153 @@
+<html>
+    <head>
+        <title>Esp32_Bme280_Logger</title>
+        <!-- Makes the page scale properly on mobile -->
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <!-- Auto-refresh the page every 10 seconds -->
+        <meta http-equiv="refresh" content="10">
+
+        <style> 
+            body { 
+                text-align: center;      /* center text by default */
+                font-family: Arial;      /* use Arial font */
+                margin: 0;               /* remove default body margin */
+                padding: 20px;           /* add spacing inside body */
+                background-color: black; /* black background */
+                color: white;            /* white text */
+            }
+
+            .controls {
+                display: flex;           /* use flexbox layout */
+                justify-content: center; /* center items horizontally */
+                margin: 20px 0;          /* vertical spacing */
+                align-items: center;     /* align items vertically */
+                flex-direction: column;  /* stack items vertically */
+                gap: 20px;               /* space between children */
+            }
+
+            .slider-container {
+                display: flex;           
+                flex-direction: column;  /* stack label, slider, span */
+                align-items: stretch;    /* let slider stretch full width */
+                width: 95%;              /* scale with viewport */
+                max-width: 1000px;       /* don’t exceed 1000px */
+                margin: 0 auto;          /* center container */
+            }
+
+            .slider {
+                display: block;          /* treat slider as block element */
+                width: 95%;              /* slider fills most of container */
+                max-width: 1000px;       /* cap width */
+                margin: 10px auto;       /* center horizontally */
+            }
+
+            table { 
+                border-collapse: collapse; /* merge table borders */
+                width: 95%;                /* nearly full width */
+                max-width: 1600px;         /* cap width */
+                margin-left: auto;         /* center horizontally */
+                margin-right: auto;
+                background-color: black;   /* black background */
+            }
+
+            th, td { 
+                padding: 6px;              /* space inside cells */
+                border: 1px solid #444;    /* dark gray borders */
+                color: white;              /* white text */
+            }
+
+            th { 
+                background-color: #0043af; /* blue header background */
+                color: white;              
+                position: sticky;          /* header stays visible when scrolling */
+                top: 0;                    /* stick to top */
+                z-index: 2;                /* keep above rows */
+            }
+
+            tr:nth-child(even) { background-color: #333; } /* zebra striping */
+            tr:nth-child(odd)  { background-color: black; }
+            tr:hover { background-color: #555; }           /* highlight on hover */
+
+            .scrollable { 
+                height: 600px;             /* fixed height */
+                overflow: auto;            /* scroll if content overflows */
+            }
+
+            h1 { color: white; }           /* white heading */
+        /* Responsive tweaks */
+
+            /* For tablets and up (≥768px wide) */
+            @media (min-width: 768px) {
+                .slider-container,
+                .slider {
+                    max-width: 800px;   /* allow more width on medium screens */
+                }
+
+                table {
+                    max-width: 1200px;  /* table can grow wider */
+                }
+            }
+
+            /* For desktops and large monitors (≥1200px wide) */
+            @media (min-width: 1200px) {
+                .slider-container,
+                .slider {
+                    max-width: 1000px;  /* even wider sliders */
+                }
+
+                table {
+                    max-width: 1600px;  /* full desktop table width */
+                }
+            }
+        </style>
+
+        <script>
+            // Called when slider changes: updates text + sends request to ESP32
+            function updateInterval(value) {
+                document.getElementById('intervalValue').innerText = value + ' min';
+                fetch('/set_interval?value=' + value); // send to server
+            }
+
+            // Same idea for log count slider
+            function updateLogCount(value) {
+                document.getElementById('logCountValue').innerText = value + ' logs';
+                fetch('/set_logcount?value=' + value);
+            }
+        </script>
+    </head>
+
+    <body>
+        <div class="controls">
+            <h1>Esp32_Bme280_Logger</h1>
+
+            <!-- First slider: log interval -->
+            <div class="slider-container">
+                <label>Log Interval</label>
+                <input type="range" min="0.5" max="60" step="0.5" value="15" 
+                       class="slider" onchange="updateInterval(this.value)">
+                <span id="intervalValue">15 min</span>
+            </div>
+
+            <!-- Second slider: log count -->
+            <div class="slider-container">
+                <label>Log Count</label>
+                <input type="range" min="30" max="96" step="1" value="30" 
+                       class="slider" onchange="updateLogCount(this.value)">
+                <span id="logCountValue">30 logs</span>
+            </div>
+        </div>
+
+        <!-- Scrollable table for log entries -->
+        <div class="scrollable">
+            <table>
+                <tr>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Temp</th>
+                    <th>Hum%</th>
+                </tr>
+                {log_entries} <!-- placeholder for dynamic rows -->
+            </table>
+        </div>
+    </body>
+</html>
